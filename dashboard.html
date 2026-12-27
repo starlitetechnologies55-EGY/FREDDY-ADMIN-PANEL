@@ -29,9 +29,7 @@ header {
     gap: 12px;
 }
 
-header h2 {
-    font-size: 19px;
-}
+header h2 { font-size: 19px; }
 
 header button {
     background: white;
@@ -43,29 +41,21 @@ header button {
 }
 
 main {
-    max-width: 850px;
+    max-width: 900px;
     margin: 30px auto;
     padding: 15px;
 }
 
-.welcome {
-    margin-bottom: 25px;
-}
-
-.welcome h1 {
-    font-size: 26px;
-    margin-bottom: 8px;
-}
-
-.welcome p {
-    color: #758197;
-}
+.welcome { margin-bottom: 25px; }
+.welcome h1 { font-size: 26px; margin-bottom: 8px; }
+.welcome p { color: #758197; }
 
 .card {
     background: white;
     padding: 25px;
     border-radius: 14px;
     box-shadow: 0 5px 20px rgba(0,0,0,.04);
+    margin-bottom: 25px;
 }
 
 .card h2 {
@@ -99,11 +89,9 @@ textarea {
     resize: vertical;
 }
 
-input[type="file"] {
-    background: #f8fafc;
-}
+input[type="file"] { background: #f8fafc; }
 
-.publish {
+.publish, .refresh {
     margin-top: 25px;
     background: #172b4d;
     color: white;
@@ -116,14 +104,84 @@ input[type="file"] {
     cursor: pointer;
 }
 
-.publish:disabled {
+button:disabled {
     opacity: .6;
+    cursor: wait;
 }
 
-#status {
+#status, #listMessage {
     margin-top: 18px;
     text-align: center;
     font-size: 14px;
+}
+
+.product-item {
+    border: 1px solid #e1e7ef;
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.product-info { min-width: 0; }
+
+.product-info h3 {
+    color: #172b4d;
+    font-size: 16px;
+    margin-bottom: 7px;
+    overflow-wrap: anywhere;
+}
+
+.product-price {
+    color: #64748b;
+    font-size: 14px;
+    margin-bottom: 9px;
+}
+
+.product-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.published {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.unpublished {
+    background: #fff0d6;
+    color: #92400e;
+}
+
+.toggle-button {
+    border: none;
+    border-radius: 8px;
+    padding: 11px 14px;
+    font-weight: bold;
+    cursor: pointer;
+    min-width: 115px;
+}
+
+.unpublish-button {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+.republish-button {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.empty-message {
+    text-align: center;
+    color: #758197;
+    padding: 20px 0;
 }
 
 footer {
@@ -133,6 +191,16 @@ footer {
     font-size: 12px;
 }
 
+@media(max-width:550px) {
+    .product-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .toggle-button {
+        width: 100%;
+    }
+}
 </style>
 </head>
 
@@ -150,6 +218,7 @@ footer {
         <p>Manage Freddy Phones & Accessories products.</p>
     </div>
 
+    <!-- ADD PRODUCT -->
     <section class="card">
 
         <h2>Add New Product</h2>
@@ -157,29 +226,16 @@ footer {
         <form id="productForm">
 
             <label>Product Name</label>
-            <input
-                type="text"
-                id="name"
-                placeholder="e.g. HP EliteBook 1040 G9"
-                required
-            >
+            <input type="text" id="name"
+                placeholder="e.g. HP EliteBook 1040 G9" required>
 
             <label>Product Description</label>
-            <textarea
-                id="description"
-                placeholder="Describe the product..."
-                required
-            ></textarea>
+            <textarea id="description"
+                placeholder="Describe the product..." required></textarea>
 
             <label>Price (GH₵)</label>
-            <input
-                type="number"
-                id="price"
-                min="0"
-                step="0.01"
-                placeholder="4999"
-                required
-            >
+            <input type="number" id="price"
+                min="0" step="0.01" placeholder="4999" required>
 
             <label>Product Category</label>
             <select id="category" required>
@@ -198,19 +254,12 @@ footer {
             </select>
 
             <label>Specifications</label>
-            <textarea
-                id="specifications"
-                placeholder="Enter specifications..."
-            ></textarea>
+            <textarea id="specifications"
+                placeholder="Enter specifications..."></textarea>
 
             <label>Product Photographs</label>
-            <input
-                type="file"
-                id="images"
-                accept="image/*"
-                multiple
-                required
-            >
+            <input type="file" id="images"
+                accept="image/*" multiple required>
 
             <label>Publishing Status</label>
             <select id="publishing">
@@ -225,6 +274,26 @@ footer {
             <p id="status" role="status"></p>
 
         </form>
+    </section>
+
+
+    <!-- PRODUCT MANAGEMENT -->
+    <section class="card">
+
+        <h2>Product Management</h2>
+
+        <p style="color:#758197;margin-bottom:15px;">
+            Manage the visibility of your products on the public website.
+        </p>
+
+        <button class="refresh" id="refreshButton"
+            style="margin-top:0;margin-bottom:20px;">
+            Refresh Products
+        </button>
+
+        <div id="productList"></div>
+
+        <p id="listMessage" role="status"></p>
 
     </section>
 
@@ -234,6 +303,7 @@ footer {
     FREDDY PHONES & ACCESSORIES<br>
     ADMIN MANAGEMENT SYSTEM
 </footer>
+
 
 <script type="module">
 
@@ -258,6 +328,11 @@ const status = document.getElementById('status');
 const form = document.getElementById('productForm');
 const button = document.getElementById('publishButton');
 
+const productList = document.getElementById('productList');
+const listMessage = document.getElementById('listMessage');
+const refreshButton = document.getElementById('refreshButton');
+
+
 async function checkAdmin() {
 
     const { data, error } = await supabase.auth.getUser();
@@ -273,11 +348,161 @@ async function checkAdmin() {
     return true;
 }
 
+
+// LOGOUT
 document.getElementById('logout').onclick = async () => {
+
     await supabase.auth.signOut();
     window.location.replace('index.html');
+
 };
 
+
+// LOAD PRODUCTS
+async function loadProducts() {
+
+    productList.innerHTML = '';
+    listMessage.style.color = '#758197';
+    listMessage.textContent = 'Loading products...';
+
+    refreshButton.disabled = true;
+
+    try {
+
+        if (!(await checkAdmin())) return;
+
+        const { data: products, error } = await supabase
+            .from('products')
+            .select('id, name, price, is_published');
+
+        if (error) throw error;
+
+        if (!products || products.length === 0) {
+
+            listMessage.textContent = 'No products found yet.';
+            return;
+        }
+
+        products.sort((a, b) =>
+            String(a.name || '').localeCompare(String(b.name || ''))
+        );
+
+        listMessage.textContent = '';
+
+        products.forEach(product => {
+
+            const item = document.createElement('div');
+            item.className = 'product-item';
+
+            const info = document.createElement('div');
+            info.className = 'product-info';
+
+            const name = document.createElement('h3');
+            name.textContent = product.name || 'Unnamed product';
+
+            const price = document.createElement('p');
+            price.className = 'product-price';
+            price.textContent =
+                'GH₵ ' + Number(product.price || 0).toLocaleString();
+
+            const badge = document.createElement('span');
+            badge.className = 'product-status ' +
+                (product.is_published ? 'published' : 'unpublished');
+
+            badge.textContent =
+                product.is_published ? 'Published' : 'Unpublished';
+
+            info.append(name, price, badge);
+
+            const toggle = document.createElement('button');
+
+            toggle.className = 'toggle-button ' +
+                (product.is_published
+                    ? 'unpublish-button'
+                    : 'republish-button');
+
+            toggle.textContent =
+                product.is_published ? 'Unpublish' : 'Republish';
+
+            toggle.addEventListener('click', () =>
+                togglePublishing(product, toggle)
+            );
+
+            item.append(info, toggle);
+            productList.appendChild(item);
+
+        });
+
+    } catch (error) {
+
+        listMessage.style.color = '#b42318';
+        listMessage.textContent = error.message;
+
+    } finally {
+
+        refreshButton.disabled = false;
+
+    }
+
+}
+
+
+// PUBLISH / UNPUBLISH
+async function togglePublishing(product, toggle) {
+
+    const newStatus = !product.is_published;
+
+    const action = newStatus ? 'republish' : 'unpublish';
+
+    const confirmed = window.confirm(
+        `Are you sure you want to ${action} "${product.name}"?`
+    );
+
+    if (!confirmed) return;
+
+    toggle.disabled = true;
+    toggle.textContent = 'Updating...';
+
+    listMessage.style.color = '#758197';
+    listMessage.textContent = 'Updating product status...';
+
+    try {
+
+        if (!(await checkAdmin())) return;
+
+        const { error } = await supabase
+            .from('products')
+            .update({ is_published: newStatus })
+            .eq('id', product.id);
+
+        if (error) throw error;
+
+        listMessage.style.color = 'green';
+        listMessage.textContent = newStatus
+            ? 'Product successfully republished!'
+            : 'Product successfully unpublished!';
+
+        await loadProducts();
+
+    } catch (error) {
+
+        listMessage.style.color = '#b42318';
+        listMessage.textContent = error.message;
+
+        toggle.disabled = false;
+        toggle.textContent =
+            product.is_published ? 'Unpublish' : 'Republish';
+
+    }
+
+}
+
+
+// REFRESH
+refreshButton.addEventListener('click', loadProducts);
+
+
+// ADD PRODUCT
 form.addEventListener('submit', async (event) => {
 
     event.preventDefault();
@@ -325,6 +550,7 @@ form.addEventListener('submit', async (event) => {
                     .getPublicUrl(path);
 
             imageUrls.push(publicData.publicUrl);
+
         }
 
         const rawSpecs =
@@ -333,44 +559,62 @@ form.addEventListener('submit', async (event) => {
         const specifications = {};
 
         if (rawSpecs.trim()) {
+
             rawSpecs.split('\n').forEach(line => {
+
                 const separator = line.indexOf(':');
 
                 if (separator > 0) {
+
                     const key = line.slice(0, separator).trim();
                     const value = line.slice(separator + 1).trim();
 
                     if (key && value) {
                         specifications[key] = value;
                     }
+
                 }
+
             });
+
         }
 
         const product = {
+
             name: document.getElementById('name').value.trim(),
-            description: document.getElementById('description').value.trim(),
-            price: Number(document.getElementById('price').value),
+
+            description:
+                document.getElementById('description').value.trim(),
+
+            price: Number(
+                document.getElementById('price').value
+            ),
+
             category: document.getElementById('category').value,
+
             specifications,
+
             image_urls: imageUrls,
+
             is_available: true,
+
             is_published:
                 document.getElementById('publishing').value === 'true'
+
         };
 
-        const { error: insertError } =
-            await supabase
-                .from('products')
-                .insert(product);
+        const { error: insertError } = await supabase
+            .from('products')
+            .insert(product);
 
         if (insertError) throw insertError;
 
         status.style.color = 'green';
-        status.textContent =
-            'Product saved successfully!';
+        status.textContent = 'Product saved successfully!';
 
         form.reset();
+
+        await loadProducts();
 
     } catch (error) {
 
@@ -386,8 +630,10 @@ form.addEventListener('submit', async (event) => {
 
 });
 
-if (!(await checkAdmin())) {
-    throw new Error('Administrator access required.');
+
+// CHECK ADMIN AND LOAD PRODUCTS
+if (await checkAdmin()) {
+    await loadProducts();
 }
 
 </script>
