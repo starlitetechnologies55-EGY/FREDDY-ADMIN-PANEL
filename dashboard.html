@@ -1,0 +1,396 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Freddy Admin Dashboard</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f1f4f8;
+    color: #263449;
+}
+
+header {
+    background: #172b4d;
+    color: white;
+    padding: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+header h2 {
+    font-size: 19px;
+}
+
+header button {
+    background: white;
+    color: #172b4d;
+    border: none;
+    padding: 10px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+main {
+    max-width: 850px;
+    margin: 30px auto;
+    padding: 15px;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+}
+
+.welcome p {
+    color: #758197;
+}
+
+.card {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(0,0,0,.04);
+}
+
+.card h2 {
+    margin-bottom: 22px;
+    color: #172b4d;
+}
+
+label {
+    display: block;
+    margin: 17px 0 8px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+input, textarea, select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #d8dee8;
+    border-radius: 8px;
+    background: white;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus, textarea:focus, select:focus {
+    border-color: #315b91;
+}
+
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+input[type="file"] {
+    background: #f8fafc;
+}
+
+.publish {
+    margin-top: 25px;
+    background: #172b4d;
+    color: white;
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.publish:disabled {
+    opacity: .6;
+}
+
+#status {
+    margin-top: 18px;
+    text-align: center;
+    font-size: 14px;
+}
+
+footer {
+    text-align: center;
+    padding: 25px;
+    color: #98a2b3;
+    font-size: 12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h2>FREDDY ADMIN</h2>
+    <button id="logout">Logout</button>
+</header>
+
+<main>
+
+    <div class="welcome">
+        <h1>Dashboard Overview</h1>
+        <p>Manage Freddy Phones & Accessories products.</p>
+    </div>
+
+    <section class="card">
+
+        <h2>Add New Product</h2>
+
+        <form id="productForm">
+
+            <label>Product Name</label>
+            <input
+                type="text"
+                id="name"
+                placeholder="e.g. HP EliteBook 1040 G9"
+                required
+            >
+
+            <label>Product Description</label>
+            <textarea
+                id="description"
+                placeholder="Describe the product..."
+                required
+            ></textarea>
+
+            <label>Price (GH₵)</label>
+            <input
+                type="number"
+                id="price"
+                min="0"
+                step="0.01"
+                placeholder="4999"
+                required
+            >
+
+            <label>Product Category</label>
+            <select id="category" required>
+                <option value="">Choose category</option>
+                <option>Smartphones</option>
+                <option>Laptops</option>
+                <option>Tablets</option>
+                <option>Headsets</option>
+                <option>AirPods</option>
+                <option>Smartwatches</option>
+                <option>Gaming Accessories</option>
+                <option>Speakers</option>
+                <option>Starlink</option>
+                <option>Accessories</option>
+                <option>Other</option>
+            </select>
+
+            <label>Specifications</label>
+            <textarea
+                id="specifications"
+                placeholder="Enter specifications..."
+            ></textarea>
+
+            <label>Product Photographs</label>
+            <input
+                type="file"
+                id="images"
+                accept="image/*"
+                multiple
+                required
+            >
+
+            <label>Publishing Status</label>
+            <select id="publishing">
+                <option value="true">Publish immediately</option>
+                <option value="false">Save as draft</option>
+            </select>
+
+            <button class="publish" id="publishButton">
+                Publish Product
+            </button>
+
+            <p id="status" role="status"></p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    FREDDY PHONES & ACCESSORIES<br>
+    ADMIN MANAGEMENT SYSTEM
+</footer>
+
+<script type="module">
+
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const SUPABASE_URL =
+'https://pwclxnlqplzdrwdjkjuq.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_yylCKgWWO_OuO3cpScuFsQ_hYsxit64';
+
+const ADMIN_UID =
+'7cdc11aa-3e6a-437c-b1b3-fce8a0e7e351';
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const status = document.getElementById('status');
+const form = document.getElementById('productForm');
+const button = document.getElementById('publishButton');
+
+async function checkAdmin() {
+
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user ||
+        data.user.id !== ADMIN_UID) {
+
+        await supabase.auth.signOut();
+        window.location.replace('index.html');
+        return false;
+    }
+
+    return true;
+}
+
+document.getElementById('logout').onclick = async () => {
+    await supabase.auth.signOut();
+    window.location.replace('index.html');
+};
+
+form.addEventListener('submit', async (event) => {
+
+    event.preventDefault();
+
+    button.disabled = true;
+    button.textContent = 'Uploading...';
+    status.textContent = 'Checking administrator access...';
+
+    try {
+
+        if (!(await checkAdmin())) return;
+
+        const files = [
+            ...document.getElementById('images').files
+        ];
+
+        if (!files.length) {
+            throw new Error('Please select at least one photograph.');
+        }
+
+        if (files.some(file => !file.type.startsWith('image/'))) {
+            throw new Error('Only image files are allowed.');
+        }
+
+        const imageUrls = [];
+
+        for (const file of files) {
+
+            const extension =
+                file.name.split('.').pop().toLowerCase();
+
+            const path =
+                `${crypto.randomUUID()}.${extension}`;
+
+            const { error: uploadError } =
+                await supabase.storage
+                    .from('product-images')
+                    .upload(path, file);
+
+            if (uploadError) throw uploadError;
+
+            const { data: publicData } =
+                supabase.storage
+                    .from('product-images')
+                    .getPublicUrl(path);
+
+            imageUrls.push(publicData.publicUrl);
+        }
+
+        const rawSpecs =
+            document.getElementById('specifications').value;
+
+        const specifications = {};
+
+        if (rawSpecs.trim()) {
+            rawSpecs.split('\n').forEach(line => {
+                const separator = line.indexOf(':');
+
+                if (separator > 0) {
+                    const key = line.slice(0, separator).trim();
+                    const value = line.slice(separator + 1).trim();
+
+                    if (key && value) {
+                        specifications[key] = value;
+                    }
+                }
+            });
+        }
+
+        const product = {
+            name: document.getElementById('name').value.trim(),
+            description: document.getElementById('description').value.trim(),
+            price: Number(document.getElementById('price').value),
+            category: document.getElementById('category').value,
+            specifications,
+            image_urls: imageUrls,
+            is_available: true,
+            is_published:
+                document.getElementById('publishing').value === 'true'
+        };
+
+        const { error: insertError } =
+            await supabase
+                .from('products')
+                .insert(product);
+
+        if (insertError) throw insertError;
+
+        status.style.color = 'green';
+        status.textContent =
+            'Product saved successfully!';
+
+        form.reset();
+
+    } catch (error) {
+
+        status.style.color = '#b42318';
+        status.textContent = error.message;
+
+    } finally {
+
+        button.disabled = false;
+        button.textContent = 'Publish Product';
+
+    }
+
+});
+
+if (!(await checkAdmin())) {
+    throw new Error('Administrator access required.');
+}
+
+</script>
+
+</body>
+</html>
